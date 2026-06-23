@@ -5,6 +5,8 @@ const userAuth = async (req, res, next) => {
     // ✅ Get token from either `token` header or `Authorization: Bearer <token>`
     let token = req.headers.token || req.headers.authorization?.split(" ")[1];
 
+    console.log('🔐 Auth check - token present:', !!token, 'headers:', Object.keys(req.headers));
+
     if (!token) {
       return res.status(401).json({
         success: false,
@@ -21,6 +23,7 @@ const userAuth = async (req, res, next) => {
     // ✅ Attach userId to request
     if (decoded?.id) {
       req.body.userId = decoded.id;
+      req.userId = decoded.id;
       next();
     } else {
       return res.status(401).json({

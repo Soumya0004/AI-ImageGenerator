@@ -53,9 +53,9 @@ const Nav = () => {
           >
             Pricing
           </p>
-          <Link onClick={()=>{setshowLogin(true )}}  className="rounded-full px-10 py-2 bg-[#5164d2] text-white ">
+          <button type="button" onClick={() => { setshowLogin(true); }} className="rounded-full px-10 py-2 bg-[#5164d2] text-white ">
             Login
-          </Link>
+          </button>
         </div>
       )}
     </div>

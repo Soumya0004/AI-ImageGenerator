@@ -5,7 +5,7 @@ import axios from "axios";
 const generateImg = async (req, res) => {
   try {
     const { prompt } = req.body;
-    const userId = req.user?.id || req.body.userId; // ✅ read from middleware
+    const userId = req.userId || req.body.userId; // ✅ read from middleware
 
     if (!prompt || !userId) {
       return res.status(400).json({ success: false, message: "Missing Details (prompt or userId)" });

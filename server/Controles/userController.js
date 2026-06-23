@@ -7,8 +7,15 @@ const registerUser = async (req, res) => {
     try {
         const { name, email, password } = req.body;
 
+        console.log('📝 Register attempt - name:', name, 'email:', email);
+
         if (!name || !email || !password) {
-            return res.status(400).json({ message: "All fields are required" });
+            return res.status(200).json({ success: false, message: "All fields are required" });
+        }
+
+        const existingUser = await userModel.findOne({ email });
+        if (existingUser) {
+            return res.status(200).json({ success: false, message: "Email already registered" });
         }
 
         const salt = await bcrypt.genSalt(10);
@@ -24,62 +31,75 @@ const registerUser = async (req, res) => {
 
 
         const token=jwt.sign({id: user._id},process.env.JWT_SECRET);
-        console.log("Generated token with ID:", token);
+        console.log("✅ Registration successful, Generated token for user:", user._id);
 
 
         res.json({success:true,user:{name:user.name},token});
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: "Server error" });
-        
+        console.error('🔥 Registration error:', error);
+        res.status(500).json({ success: false, message: "Server error" });
     }
-} 
-
-
-
+}
 
 const loginUser = async (req, res) => {
 
     try {
 
         const { email, password } = req.body;
+        
+        console.log('📧 Login attempt - email:', email, 'password present:', !!password);
+        console.log('📦 Full req.body:', req.body);
+
+        if (!email || !password) {
+            console.log('❌ Missing fields - email:', email, 'password:', password);
+            return res.status(200).json({ success: false, message: "Email and password are required" });
+        }
+
         const user = await userModel.findOne({ email });
 
         if (!user) {
-            return res.status(400).json({ message: "User not found" });
+            console.log('❌ User not found:', email);
+            return res.status(200).json({ success: false, message: "User not found. Please register first." });
         }
 
         const isMatch = await bcrypt.compare(password, user.password);
 
         if (isMatch) {
             const token=jwt.sign({id: user._id},process.env.JWT_SECRET);
-            console.log("Generated token with ID:", token);
+            console.log("✅ Login successful, Generated token with ID:", user._id);
 
-
-        res.json({success:true,user:{name:user.name},token});
+            return res.json({success:true,user:{name:user.name},token});
 
           
         }else{
-            return res.status(400).json({ message: "Invalid credentials" });
+            console.log('❌ Invalid password for user:', email);
+            return res.status(200).json({ success: false, message: "Invalid credentials" });
         }
         
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: error.message });
+        console.error('🔥 Login error:', error);
+        res.status(500).json({ success: false, message: error.message });
     }
 }
 
 
 const userCredits = async (req, res) => {
     try {
-        const {userId}  =req.body
+        const userId = req.userId || req.body.userId;
 
-        const user = await userModel.findById(userId)
-       res.json({success:true,credits: user.creditBalance ,user:{name:user.name}})         
+        if (!userId) {
+            return res.status(401).json({ success: false, message: 'User ID not found' });
+        }
+
+        const user = await userModel.findById(userId);
+        if (!user) {
+            return res.status(404).json({ success: false, message: 'User not found' });
+        }
+
+        res.json({ success: true, credits: user.creditBalance, user: { name: user.name } });
     } catch (error) {
         console.error(error);
         res.status(500).json({ message: error.message });
-        
     }
 }
 

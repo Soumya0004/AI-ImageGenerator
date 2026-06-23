@@ -31,7 +31,7 @@ const BuyCredit = () => {
             backendurl + "/api/user/verifay-razor",
             { razorpay_order_id },
             {
-              headers: { token },
+              headers: { 'token': token },
             }
           );
 
@@ -63,7 +63,7 @@ const BuyCredit = () => {
         backendurl + "/api/user/pay-razor",
         { planId },
         {
-          headers: { token },
+          headers: { 'token': token },
         }
       );
 

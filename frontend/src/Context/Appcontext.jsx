@@ -14,7 +14,7 @@ const AppContextProvider=(props)=>{
 
     const [credit, setcredit] = useState(false)
 
-    const backendurl = import.meta.env.VITE_API_URL
+    const backendurl = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
     const navigate= useNavigate()
 
@@ -22,14 +22,22 @@ const AppContextProvider=(props)=>{
 
     const loadCreaditsData= async () => {
       try {
+        if (!token) {
+          console.warn('No token available for credits request');
+          return;
+        }
         
-        const {data}= await axios.get(backendurl + '/api/user/credits',{headers:{token}})
+        const {data}= await axios.get(backendurl + '/api/user/credits',{headers:{'token': token}})
         if (data.success) {
           setcredit(data.credits)
           setuser(data.user)
         }
       } catch (error) {
         console.log(error);
+        if (error.response?.status === 401) {
+          settoken(null);
+          localStorage.removeItem('token');
+        }
         toast.error(error.message)
         
       }
@@ -37,8 +45,12 @@ const AppContextProvider=(props)=>{
 
     const generateimg= async (prompt) => {
       try {
+        if (!token) {
+          toast.error('Please login to generate images');
+          return null;
+        }
 
-       const {data }=  await axios.post(backendurl + '/api/image/generateimg',{prompt},{headers:{token}}) 
+       const {data }=  await axios.post(backendurl + '/api/image/generateimg',{prompt},{headers:{'token': token}}) 
 if (data.success) {
   loadCreaditsData()
   return data.image
@@ -53,8 +65,15 @@ if (data.success) {
 }
 
       } catch (error) {
-        toast.error(error.message)
-
+        console.error('Image generation error:', error);
+        if (error.response?.status === 401) {
+          settoken(null);
+          localStorage.removeItem('token');
+          toast.error('Session expired. Please login again');
+          return null;
+        }
+        toast.error(error.response?.data?.message || error.message)
+        return null;
       }
     }
 

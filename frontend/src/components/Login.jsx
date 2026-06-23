@@ -17,9 +17,14 @@ const Login = () => {
  const onSubmitHandler= async(e)=>{
     e.preventDefault()
     try {
+      console.log('🔐 Submit attempt - email:', email?.trim(), 'password length:', password?.length);
 
       if (state === "Login") {
-        const {data}=await  axios.post(backendurl + '/api/user/login', {email,password})
+        if (!email?.trim() || !password?.trim()) {
+          toast.error('Please enter email and password');
+          return;
+        }
+        const {data}=await  axios.post(backendurl + '/api/user/login', {email: email.trim(), password: password.trim()})
         if (data.success) {
           settoken(data.token) 
           setuser(data.user)
@@ -30,7 +35,11 @@ const Login = () => {
           
         }
       }else{
-        const {data}=await  axios.post(backendurl + '/api/user/register', {name,email,password})
+        if (!name?.trim() || !email?.trim() || !password?.trim()) {
+          toast.error('Please fill all fields');
+          return;
+        }
+        const {data}=await  axios.post(backendurl + '/api/user/register', {name: name.trim(), email: email.trim(), password: password.trim()})
         if (data.success) {
           settoken(data.token) 
           setuser(data.user)
@@ -43,7 +52,11 @@ const Login = () => {
       }
 
     } catch (error) {
-      toast.error(error.message)
+      console.error('Login error:', error);
+      console.error('Error response:', error.response?.data);
+      console.error('Error status:', error.response?.status);
+      const errorMessage = error.response?.data?.message || error.message || 'Login failed';
+      toast.error(errorMessage)
 
     }
  }
@@ -111,9 +124,8 @@ const Login = () => {
         <p className=" text-sm to-blue-600 my-4 cursor-pointer">
           Forget password?
         </p>
-        <button className="bg-blue-600 w-full text-white py-2 rounded-full">
-          {" "}
-          {state === "Login" ? "Login" : "Create account"}{" "}
+        <button type="submit" className="bg-blue-600 w-full text-white py-2 rounded-full">
+          {state === "Login" ? "Login" : "Create account"}
         </button>
         {state === "Login" ? (
           <p className="mt-5 text-center">
